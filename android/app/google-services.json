@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "28393441563",
+    "project_id": "toyproject-image",
+    "storage_bucket": "toyproject-image.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28393441563:android:9b7345eba87513a1116bbe",
+        "android_client_info": {
+          "package_name": "com.example.toy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCxZ1TgkwIFpqJm7iwTR41P4bioUiqvTVE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28393441563:android:c096b4b421e4c238116bbe",
+        "android_client_info": {
+          "package_name": "com.fassion.toy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCxZ1TgkwIFpqJm7iwTR41P4bioUiqvTVE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

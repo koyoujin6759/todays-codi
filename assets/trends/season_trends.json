@@ -1,0 +1,85 @@
+{
+  "updated": "2026-12-07",
+  "colorOfTheYear": [
+    {
+      "year": 2027,
+      "name": "Aqua Splash",
+      "code": "PANTONE 14-4812",
+      "hex": "#3FB2AE",
+      "note": "청록과 잎사귀 초록 사이의 시원한 블루그린. 기술에 지친 일상을 환기하는 '회복'의 색.",
+      "source": "Pantone · 2026.12.01",
+      "url": "https://www.pantone.com/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash"
+    },
+    {
+      "year": 2026,
+      "name": "Cloud Dancer",
+      "code": "PANTONE 11-4201",
+      "hex": "#F0EEE9",
+      "note": "부드럽고 차분한 화이트.",
+      "source": "Pantone",
+      "url": "https://abcnews.com/GMA/Living/pantone-selects-restorative-shade-2027-color-year/story?id=138560376"
+    }
+  ],
+  "seasons": [
+    {
+      "id": "26FW",
+      "label": "26 FW",
+      "title": "2026 가을·겨울",
+      "summary": "버건디·플럼·브라운 같은 깊은 색과 퍼·레더의 질감 레이어링. 블랙은 여전히 런웨이 비중 1위.",
+      "colors": [
+        {"name": "버건디", "hex": "#6B1F2E", "note": "이번 시즌 런웨이에서 가장 많이 보인 유채색", "query": "버건디 코디"},
+        {"name": "플럼", "hex": "#5A2A4A", "note": "브라운·버건디와 함께 새 기본 팔레트로", "query": "플럼 컬러 코디"},
+        {"name": "초콜릿 브라운", "hex": "#4A2C21", "note": "런웨이 비중 2위, 레더 재킷·트렌치에서 블랙을 대체", "query": "초콜릿 브라운 코디"},
+        {"name": "로열 퍼플", "hex": "#5A2D82", "note": "Loewe·Tory Burch 런웨이의 드라마틱한 포인트", "query": "퍼플 코디"},
+        {"name": "클라인 블루", "hex": "#1F3FA8", "note": "강렬한 코발트 계열 포인트 컬러", "query": "코발트 블루 코디"},
+        {"name": "올리브", "hex": "#5E5B2B", "note": "올리브·모스 그린이 여러 쇼에 등장", "query": "올리브 코디"},
+        {"name": "포피 레드", "hex": "#C8322A", "note": "무채색 룩에 한 점 강조", "query": "레드 포인트 코디"}
+      ],
+      "items": [
+        {"name": "퍼·시어링 코트", "note": "오버사이즈로, 슬림한 니트 위에", "query": "퍼 코트 코디"},
+        {"name": "브라운 레더 재킷", "note": "블랙 대신 브라운 레더가 강세", "query": "브라운 레더 재킷 코디"},
+        {"name": "트렌치코트", "note": "매 시즌 돌아오는 클래식", "query": "트렌치코트 코디"},
+        {"name": "메리제인·발레 플랫", "note": "로퍼와 함께 낮은 굽 슈즈가 대세", "query": "메리제인 코디"},
+        {"name": "니하이 부츠", "note": "브라운·버건디 컬러로", "query": "니하이 부츠 코디"},
+        {"name": "스웨이드·크록 백", "note": "질감 있는 소재의 토트·호보 백", "query": "스웨이드 백 코디"},
+        {"name": "타탄 체크", "note": "프레피·빈티지 무드", "query": "타탄 체크 코디"},
+        {"name": "애니멀 스트라이프", "note": "지브라·타이거 패턴", "query": "지브라 패턴 코디"}
+      ],
+      "sources": [
+        {"name": "Trendalytics FW26 컬러·프린트·소재", "url": "https://blog.trendalytics.co/reports/fall-winter-2026-top-colors-prints-fabrics"},
+        {"name": "tfashion.ai FW26 런웨이 컬러 통계", "url": "https://tfashion.ai/runway/fw26/colors"},
+        {"name": "MOJEH AW26 컬러 트렌드", "url": "https://www.mojeh.com/article/autumn-winter-colour-trends/"},
+        {"name": "Who What Wear Fall 2026 트렌드", "url": "https://www.whowhatwear.com/fashion/runway/net-a-porter-fall-2026-trends"},
+        {"name": "Who What Wear 에디터 추천 Fall 2026", "url": "https://www.whowhatwear.com/fashion/shopping/editor-favorite-fall-fashion-2026"}
+      ]
+    },
+    {
+      "id": "27SS",
+      "label": "27 SS",
+      "title": "2027 봄·여름",
+      "summary": "코발트·토마토 레드·카나리아 옐로 같은 선명한 색과 컬러 블로킹. 한편으로는 파스텔과 샌드 뉴트럴도.",
+      "colors": [
+        {"name": "코발트 블루", "hex": "#1E4FC2", "note": "일렉트릭·코발트 블루가 대표 컬러로", "query": "코발트 블루 코디"},
+        {"name": "토마토 레드", "hex": "#E2442F", "note": "선명한 레드가 여러 런웨이에", "query": "레드 코디"},
+        {"name": "카나리아 옐로", "hex": "#F6D84A", "note": "샤넬·에르메스가 보여준 밝은 옐로", "query": "옐로 코디"},
+        {"name": "퍼플", "hex": "#7A4BB0", "note": "뉴욕 패션위크에서 가장 큰 컬러 트렌드", "query": "퍼플 코디"},
+        {"name": "블러드 오렌지", "hex": "#D9542A", "note": "따뜻하고 강한 오렌지", "query": "오렌지 코디"},
+        {"name": "틸·아쿠아", "hex": "#2FA3A0", "note": "올해의 컬러 Aqua Splash와 같은 흐름", "query": "민트 블루 코디"},
+        {"name": "더스티 핑크", "hex": "#D9A5A5", "note": "파리 컬렉션의 부드러운 파스텔", "query": "핑크 코디"},
+        {"name": "샌드 베이지", "hex": "#D6C4A3", "note": "선명한 색을 받쳐 주는 뉴트럴", "query": "샌드 베이지 코디"}
+      ],
+      "items": [
+        {"name": "컬러 블로킹", "note": "강한 색 두세 가지를 면으로 나눠 매치", "query": "컬러 블로킹 코디"},
+        {"name": "파스텔 톤온톤", "note": "핑크·민트처럼 부드러운 색끼리", "query": "파스텔 코디"}
+      ],
+      "sources": [
+        {"name": "Who What Wear 2027 컬러 트렌드", "url": "https://www.whowhatwear.com/fashion/fashion-color-trends-2027"},
+        {"name": "Who What Wear Spring 2027 컬러 리포트", "url": "https://www.whowhatwear.com/fashion/runway/spring-summer-color-trends-2027"},
+        {"name": "Refinery29 NYFW SS27 컬러", "url": "https://www.refinery29.com/en-us/new-york-fashion-week-spring-summer-2027-color-trends"},
+        {"name": "Forbes 파리 패션위크 SS27", "url": "https://www.forbes.com/sites/laiafarrangraves/2026/10/08/paris-fashion-week-springsummer-2027-key-trends-to-know/"},
+        {"name": "L'Officiel SS27 런웨이 트렌드", "url": "https://www.lofficielusa.com/fashion/spring-summer-2027-fashion-trends-milan-paris-runways"},
+        {"name": "Wunderlabel 2027 컬러 (Pantone SS27 리포트)", "url": "https://wunderlabel.com/blog/p/2027-fashion-color-trends/"}
+      ]
+    }
+  ]
+}

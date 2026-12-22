@@ -1,0 +1,72 @@
+{
+  "_comment": "관심 급상승 후보. 네이버 쇼핑인사이트로 작년 같은 시즌 대비 관심이 꾸준히 오른 것만 화면에 나온다. category: 50000000 패션의류, 50000001 패션잡화. 컬러는 단독 검색량이 적어 '컬러 + 아이템'으로 비교한다.",
+  "FW": {
+    "colors": [
+      {"keyword": "버건디 니트", "category": "50000000"},
+      {"keyword": "버건디 코트", "category": "50000000"},
+      {"keyword": "퍼플 니트", "category": "50000000"},
+      {"keyword": "브라운 코트", "category": "50000000"},
+      {"keyword": "브라운 자켓", "category": "50000000"},
+      {"keyword": "차콜 코트", "category": "50000000"},
+      {"keyword": "아이보리 니트", "category": "50000000"},
+      {"keyword": "카키 자켓", "category": "50000000"},
+      {"keyword": "네이비 코트", "category": "50000000"},
+      {"keyword": "그레이 코트", "category": "50000000"},
+      {"keyword": "블랙 코트", "category": "50000000"},
+      {"keyword": "레드 니트", "category": "50000000"},
+      {"keyword": "베이지 코트", "category": "50000000"}
+    ],
+    "items": [
+      {"keyword": "트렌치코트", "category": "50000000"},
+      {"keyword": "퍼자켓", "category": "50000000"},
+      {"keyword": "레더자켓", "category": "50000000"},
+      {"keyword": "바시티자켓", "category": "50000000"},
+      {"keyword": "발마칸코트", "category": "50000000"},
+      {"keyword": "더플코트", "category": "50000000"},
+      {"keyword": "케이블니트", "category": "50000000"},
+      {"keyword": "카고팬츠", "category": "50000000"},
+      {"keyword": "와이드데님", "category": "50000000"},
+      {"keyword": "플리츠스커트", "category": "50000000"},
+      {"keyword": "숏패딩", "category": "50000000"},
+      {"keyword": "메리제인", "category": "50000001"},
+      {"keyword": "발레리나플랫", "category": "50000001"},
+      {"keyword": "로퍼", "category": "50000001"},
+      {"keyword": "어그부츠", "category": "50000001"},
+      {"keyword": "니하이부츠", "category": "50000001"},
+      {"keyword": "스웨이드백", "category": "50000001"},
+      {"keyword": "호보백", "category": "50000001"},
+      {"keyword": "레그워머", "category": "50000001"}
+    ]
+  },
+  "SS": {
+    "colors": [
+      {"keyword": "화이트 셔츠", "category": "50000000"},
+      {"keyword": "스카이블루 셔츠", "category": "50000000"},
+      {"keyword": "버터옐로우 원피스", "category": "50000000"},
+      {"keyword": "민트 원피스", "category": "50000000"},
+      {"keyword": "핑크 원피스", "category": "50000000"},
+      {"keyword": "레드 원피스", "category": "50000000"},
+      {"keyword": "블루 원피스", "category": "50000000"},
+      {"keyword": "블랙 원피스", "category": "50000000"},
+      {"keyword": "베이지 린넨", "category": "50000000"},
+      {"keyword": "퍼플 니트", "category": "50000000"}
+    ],
+    "items": [
+      {"keyword": "트렌치코트", "category": "50000000"},
+      {"keyword": "린넨셔츠", "category": "50000000"},
+      {"keyword": "버뮤다팬츠", "category": "50000000"},
+      {"keyword": "슬립원피스", "category": "50000000"},
+      {"keyword": "크롭티", "category": "50000000"},
+      {"keyword": "와이드데님", "category": "50000000"},
+      {"keyword": "플리츠스커트", "category": "50000000"},
+      {"keyword": "바람막이", "category": "50000000"},
+      {"keyword": "메리제인", "category": "50000001"},
+      {"keyword": "발레리나플랫", "category": "50000001"},
+      {"keyword": "피셔맨샌들", "category": "50000001"},
+      {"keyword": "스포츠샌들", "category": "50000001"},
+      {"keyword": "라피아백", "category": "50000001"},
+      {"keyword": "버킷햇", "category": "50000001"},
+      {"keyword": "로퍼", "category": "50000001"}
+    ]
+  }
+}

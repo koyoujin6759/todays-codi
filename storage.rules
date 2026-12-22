@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// 렌즈(이미지) 검색용 임시 업로드만 허용한다.
+// - 익명 로그인한 앱만, 자기 폴더(lens/{uid}/)에만
+// - 2MB 이하 이미지만 올릴 수 있고, 검색이 끝나면 앱이 바로 지운다.
+// 그 밖의 경로는 모두 막는다.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /lens/{uid}/{fileName} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

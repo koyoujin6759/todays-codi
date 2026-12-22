@@ -1,0 +1,33 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "toyproject-image",
+          "appId": "1:28393441563:android:c096b4b421e4c238116bbe",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "toyproject-image",
+          "appId": "1:28393441563:ios:70ad05a5f3fc8fdb116bbe",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "toyproject-image",
+          "configurations": {
+            "android": "1:28393441563:android:c096b4b421e4c238116bbe",
+            "ios": "1:28393441563:ios:70ad05a5f3fc8fdb116bbe"
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}
