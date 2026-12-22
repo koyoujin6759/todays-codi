@@ -69,6 +69,8 @@ flutter:
     - assets/trends/interest_keywords.json
     # 로고 워드마크 '오늘의코디' (원본: assets/brand/wordmark.svg)
     - assets/brand/wordmark.png
+    # 홈 배너 사진 (Unsplash License, 출처: assets/brand/README.md)
+    - assets/brand/hero.jpg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -8,3 +8,8 @@
 
 글자 모양은 **주아체(Jua)**를 썼습니다. 우아한형제들이 만들고 SIL Open Font License 1.1로 공개한 글꼴이라
 상업적 이용과 로고 제작이 가능합니다. 라이선스 전문: `OFL-Jua.txt`
+
+## 홈 배너 사진
+
+- `hero.jpg`: Laura Chouette의 사진 ([Unsplash](https://unsplash.com/photos/a-woman-in-a-trench-coat-walking-down-a-walkway-U6sbjQhG5hg)).
+  [Unsplash License](https://unsplash.com/license)로 무료 이용이 가능하며, 폭 1080px로 내려받아 그대로 썼습니다.

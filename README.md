@@ -82,6 +82,7 @@
   - 차단되면 우회하지 않고 핀터레스트 검색 링크만 보여줌
   - 실제 서비스라면 제휴나 공식 API로 바꿔야 합니다
 - **시즌 트렌드**(`assets/trends/season_trends.json`): 팬톤 발표와 패션 매체 리포트를 직접 정리했고, 앱 화면에 출처 링크를 표시합니다.
+- **홈 배너 사진**: Laura Chouette, [Unsplash](https://unsplash.com/photos/a-woman-in-a-trench-coat-walking-down-a-walkway-U6sbjQhG5hg) ([Unsplash License](https://unsplash.com/license)).
 - **로고 글꼴**: 주아체(SIL Open Font License 1.1). `assets/brand/` 참고.
 
 ## 프로젝트 구조

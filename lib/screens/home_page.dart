@@ -5,6 +5,9 @@ import '../theme/app_theme.dart';
 import '../utils/links.dart';
 import 'outfit_recommend_page.dart';
 
+/// 홈 배너 사진 (Unsplash, 출처는 assets/brand/README.md).
+const heroImageAsset = 'assets/brand/hero.jpg';
+
 /// 코디 둘러보기 카테고리. 누르면 Pinterest 검색 페이지를 연다.
 const browseCategories = [
   '트렌치코트',
@@ -60,7 +63,7 @@ class _CreamBand extends StatelessWidget {
   }
 }
 
-/// 화면 폭을 꽉 채운 배너 + 세리프 제목 + 흰 버튼.
+/// 화면 폭을 꽉 채운 사진 배너 + 세리프 제목 + 흰 버튼.
 class _HeroBanner extends StatelessWidget {
   const _HeroBanner({required this.onRecommend});
 
@@ -69,11 +72,17 @@ class _HeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 340,
+      height: 460,
       child: Stack(
         fit: StackFit.expand,
         children: [
           const ColoredBox(color: AppColors.espresso),
+          Image.asset(
+            heroImageAsset,
+            fit: BoxFit.cover,
+            alignment: const Alignment(0, -0.2),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
           // 글자가 잘 보이도록 아래쪽을 어둡게
           const DecoratedBox(
             decoration: BoxDecoration(
