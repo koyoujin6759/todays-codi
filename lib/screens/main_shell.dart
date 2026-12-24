@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/favorites_provider.dart';
 import '../theme/app_theme.dart';
+import 'favorites_page.dart';
 import 'home_page.dart';
 import 'price_compare_page.dart';
 import 'stylist_chat_page.dart';
@@ -13,6 +16,11 @@ class MainShell extends StatefulWidget {
   @override
   State<MainShell> createState() => _MainShellState();
 }
+
+/// 찜한 코디 화면을 연다 (헤더 하트, 메뉴).
+void openFavorites(BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute(builder: (_) => const FavoritesPage()));
 
 class _MainShellState extends State<MainShell> {
   // 0: 가격비교, 1: 홈, 2: 스타일리스트, 3: 트렌드 — 앱 시작 시 홈 탭 선택.
@@ -41,6 +49,7 @@ class _MainShellState extends State<MainShell> {
           filterQuality: FilterQuality.medium,
         ),
         actions: [
+          const _FavoritesAction(),
           Builder(
             builder: (context) => IconButton(
               icon: const Icon(Icons.menu),
@@ -97,27 +106,51 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-class _MenuDrawer extends StatelessWidget {
+class _MenuDrawer extends ConsumerWidget {
   const _MenuDrawer();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(favoritesProvider.select((list) => list.length));
     return Drawer(
       child: SafeArea(
         child: ListView(
-          children: const [
-            ListTile(title: Text('메뉴', style: TextStyle(fontSize: 20))),
-            Divider(),
+          children: [
+            const ListTile(title: Text('메뉴', style: TextStyle(fontSize: 20))),
+            const Divider(),
             ListTile(
-              leading: Icon(Icons.circle_outlined),
-              title: Text('임시 메뉴 1'),
-            ),
-            ListTile(
-              leading: Icon(Icons.circle_outlined),
-              title: Text('임시 메뉴 2'),
+              leading: const Icon(Icons.favorite_border),
+              title: const Text('찜한 코디'),
+              trailing: Text(
+                '$count',
+                style: const TextStyle(color: AppColors.muted),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                openFavorites(context);
+              },
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 헤더의 하트: 찜한 개수를 배지로 보여준다 (어느 화면에서 찜해도 바로 바뀐다).
+class _FavoritesAction extends ConsumerWidget {
+  const _FavoritesAction();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(favoritesProvider.select((list) => list.length));
+    return IconButton(
+      tooltip: '찜한 코디',
+      onPressed: () => openFavorites(context),
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text('$count'),
+        child: const Icon(Icons.favorite_border),
       ),
     );
   }

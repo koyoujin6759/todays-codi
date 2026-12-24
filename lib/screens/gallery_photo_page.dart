@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/outfit_gallery.dart';
+import '../widgets/favorite_button.dart';
 
 /// 핀터레스트 사진을 크게 보는 화면 (코디 둘러보기, 코디 추천 결과).
 class GalleryPhotoPage extends StatelessWidget {
@@ -27,7 +28,10 @@ class GalleryPhotoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        actions: [FavoriteButton(photo: photo)],
+      ),
       body: ListView(
         children: [
           InteractiveViewer(

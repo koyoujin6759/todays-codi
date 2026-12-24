@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/outfit_gallery.dart';
 import '../screens/gallery_photo_page.dart';
+import 'favorite_button.dart';
 
 /// 핀터레스트 사진을 2열로 쌓는다 (높이가 제각각인 핀터레스트식 배치).
 /// 사진 크기를 미리 알고 있어서 로딩 중에도 자리가 흔들리지 않는다.
-/// 사진을 누르면 크게 보는 화면([GalleryPhotoPage])을 연다.
+/// 사진을 누르면 크게 보는 화면([GalleryPhotoPage])을 열고, 오른쪽 위 하트로 찜한다.
 class PinterestPhotoGrid extends StatelessWidget {
   const PinterestPhotoGrid({
     super.key,
@@ -69,27 +70,37 @@ class _Tile extends StatelessWidget {
       label: '$title 사진 크게 보기',
       child: ClipRRect(
         borderRadius: BorderRadius.circular(4),
-        child: Material(
-          color: scheme.surfaceContainerHighest,
-          child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => GalleryPhotoPage(title: title, photo: photo),
-              ),
-            ),
-            child: AspectRatio(
-              aspectRatio: photo.aspectRatio,
-              child: Ink.image(
-                image: ResizeImage(
-                  NetworkImage(photo.imageUrl),
-                  width: 480,
-                  policy: ResizeImagePolicy.fit,
+        child: Stack(
+          children: [
+            Material(
+              color: scheme.surfaceContainerHighest,
+              child: InkWell(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        GalleryPhotoPage(title: title, photo: photo),
+                  ),
                 ),
-                fit: BoxFit.cover,
-                onImageError: (_, _) {},
+                child: AspectRatio(
+                  aspectRatio: photo.aspectRatio,
+                  child: Ink.image(
+                    image: ResizeImage(
+                      NetworkImage(photo.imageUrl),
+                      width: 480,
+                      policy: ResizeImagePolicy.fit,
+                    ),
+                    fit: BoxFit.cover,
+                    onImageError: (_, _) {},
+                  ),
+                ),
               ),
             ),
-          ),
+            Positioned(
+              top: 6,
+              right: 6,
+              child: FavoriteButton(photo: photo, overlay: true),
+            ),
+          ],
         ),
       ),
     );
