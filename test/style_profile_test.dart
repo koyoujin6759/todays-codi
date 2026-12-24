@@ -15,6 +15,7 @@ import 'package:toy/providers/style_profile_provider.dart';
 import 'package:toy/screens/style_profile_page.dart';
 import 'package:toy/services/gemini_service.dart';
 import 'package:toy/services/shopping_service.dart';
+import 'package:toy/theme/app_theme.dart';
 import 'package:toy/widgets/style_profile_banner.dart';
 
 Future<SharedPreferences> _prefs([Map<String, Object> saved = const {}]) {
@@ -201,5 +202,35 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('내 취향 반영 중 · 여성 · 미니멀 · 오버핏 · 5만 원 이하'), findsOneWidget);
+  });
+
+  testWidgets('선택한 스타일 칩은 검정 바탕에 흰 글자로 보인다', (tester) async {
+    final prefs = await _prefs();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const StyleProfilePage(),
+        ),
+      ),
+    );
+    Color? labelColor(String label) => tester
+        .widget<RichText>(
+          find
+              .descendant(
+                of: find.widgetWithText(FilterChip, label),
+                matching: find.byType(RichText),
+              )
+              .first,
+        )
+        .text
+        .style
+        ?.color;
+
+    expect(labelColor('미니멀'), AppColors.ink);
+    await tester.tap(find.text('미니멀'));
+    await tester.pumpAndSettle();
+    expect(labelColor('미니멀'), Colors.white);
   });
 }

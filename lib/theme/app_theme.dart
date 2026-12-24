@@ -107,7 +107,14 @@ ThemeData buildAppTheme() {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(8)),
       ),
-      labelStyle: const TextStyle(color: AppColors.ink),
+      // 선택된 칩(검정 바탕)은 흰 글자. FilterChip도 같은 색을 쓰도록 상태별로 정한다.
+      labelStyle: TextStyle(
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.white
+              : AppColors.ink,
+        ),
+      ),
       secondaryLabelStyle: const TextStyle(color: Colors.white),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
