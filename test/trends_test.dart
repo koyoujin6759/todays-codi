@@ -2,12 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:toy/models/interest_trend.dart';
 import 'package:toy/models/trends.dart';
+import 'package:toy/providers/app_providers.dart';
 import 'package:toy/screens/trend_detail_page.dart';
 import 'package:toy/screens/trend_page.dart';
 import 'package:toy/services/naver_trend_service.dart';
@@ -69,16 +71,25 @@ void main() {
     );
     final data = parseTrends(File(trendsAsset).readAsStringSync());
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(
-          body: TrendPage(trends: Future.value(data), pinterest: pinterest),
+      ProviderScope(
+        overrides: [
+          trendsProvider.overrideWith((ref) => data),
+          pinterestServiceProvider.overrideWithValue(pinterest),
+          // 네이버 키가 없는 상태 (관심 급상승 섹션 없음)
+          naverTrendServiceProvider.overrideWithValue(
+            NaverTrendService(clientId: '', clientSecret: ''),
+          ),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const Scaffold(body: TrendPage()),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Aqua Splash'), findsOneWidget);
+    expect(find.text('지금 관심 급상승'), findsNothing);
     expect(find.text('2026 가을·겨울'), findsOneWidget);
 
     await tester.tap(find.text('27 SS'));
@@ -133,21 +144,22 @@ void main() {
       const InterestCandidate(keyword: '버건디 니트', category: '50000000'),
     ];
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: Scaffold(
-          body: TrendPage(
-            trends: Future.value(
-              parseTrends(File(trendsAsset).readAsStringSync()),
-            ),
-            naver: naver,
-            interestCandidates: Future.value(
-              InterestCandidates(
-                ss: InterestGroup(colors: candidate, items: const []),
-                fw: InterestGroup(colors: candidate, items: const []),
-              ),
+      ProviderScope(
+        overrides: [
+          trendsProvider.overrideWith(
+            (ref) => parseTrends(File(trendsAsset).readAsStringSync()),
+          ),
+          naverTrendServiceProvider.overrideWithValue(naver),
+          interestCandidatesProvider.overrideWith(
+            (ref) => InterestCandidates(
+              ss: InterestGroup(colors: candidate, items: const []),
+              fw: InterestGroup(colors: candidate, items: const []),
             ),
           ),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const Scaffold(body: TrendPage()),
         ),
       ),
     );

@@ -1,58 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/interest_trend.dart';
 import '../models/trends.dart';
-import '../services/naver_trend_service.dart';
-import '../services/pinterest_service.dart';
+import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/text_tabs.dart';
 import '../widgets/sparkline.dart';
 import 'trend_detail_page.dart';
 
-/// 트렌드 탭: 올해의 컬러 + 시즌별 트렌드 컬러·아이템 (리포트 기반).
-class TrendPage extends StatefulWidget {
-  const TrendPage({
-    super.key,
-    this.trends,
-    this.pinterest,
-    this.naver,
-    this.interestCandidates,
-  });
-
-  /// 트렌드 데이터 (테스트용). 없으면 앱 에셋에서 읽는다.
-  final Future<TrendData>? trends;
-
-  /// 상세 화면의 코디 사진 검색 (테스트용).
-  final PinterestService? pinterest;
-
-  /// 관심 급상승 데이터 (테스트용). 없으면 env.json의 네이버 키로 만든다.
-  final NaverTrendService? naver;
-
-  /// 관심 급상승 후보 키워드 (테스트용). 없으면 앱 에셋에서 읽는다.
-  final Future<InterestCandidates>? interestCandidates;
+/// 트렌드 탭: 올해의 컬러 + 지금 관심 급상승(네이버) + 시즌별 트렌드 컬러·아이템 (리포트 기반).
+///
+/// 데이터는 [trendsProvider]·[interestReportProvider]에서 받는다.
+/// 아래로 당기면 네이버 관심 급상승을 새로 불러온다.
+class TrendPage extends ConsumerStatefulWidget {
+  const TrendPage({super.key});
 
   @override
-  State<TrendPage> createState() => _TrendPageState();
+  ConsumerState<TrendPage> createState() => _TrendPageState();
 }
 
-class _TrendPageState extends State<TrendPage> {
-  Future<TrendData>? _trends;
-  Future<InterestReport>? _rising;
-  late final NaverTrendService _naver = widget.naver ?? NaverTrendService();
+class _TrendPageState extends ConsumerState<TrendPage> {
   int _season = 0;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _trends ??= widget.trends ?? loadTrends(DefaultAssetBundle.of(context));
-    if (_rising == null && _naver.isConfigured) {
-      final candidates =
-          widget.interestCandidates ??
-          loadInterestCandidates(DefaultAssetBundle.of(context));
-      _rising = candidates.then(_naver.fetchRising);
-    }
-  }
 
   void _openDetail({
     required String title,
@@ -67,7 +37,6 @@ class _TrendPageState extends State<TrendPage> {
           note: note,
           query: query,
           color: color,
-          pinterest: widget.pinterest,
         ),
       ),
     );
@@ -76,106 +45,116 @@ class _TrendPageState extends State<TrendPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return FutureBuilder<TrendData>(
-      future: _trends,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final data = snapshot.data;
-        if (data == null || data.seasons.isEmpty) {
-          return const Center(child: Text('트렌드 정보를 불러오지 못했어요.'));
-        }
-        final season = data.seasons[_season.clamp(0, data.seasons.length - 1)];
-        return ListView(
-          padding: const EdgeInsets.only(bottom: 32),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
-              child: Text('트렌드', style: theme.textTheme.headlineSmall),
+    final trends = ref.watch(trendsProvider);
+    final showRising = ref.watch(naverTrendServiceProvider).isConfigured;
+    return switch (trends) {
+      AsyncLoading() => const Center(child: CircularProgressIndicator()),
+      AsyncData(:final value) when value.seasons.isNotEmpty => RefreshIndicator(
+        onRefresh: () async {
+          if (showRising) {
+            ref.invalidate(interestReportProvider);
+            try {
+              await ref.read(interestReportProvider.future);
+            } catch (_) {
+              // 오류는 관심 급상승 섹션에 보여준다.
+            }
+          }
+        },
+        child: _buildContent(theme, value, showRising),
+      ),
+      _ => const Center(child: Text('트렌드 정보를 불러오지 못했어요.')),
+    };
+  }
+
+  Widget _buildContent(ThemeData theme, TrendData data, bool showRising) {
+    final season = data.seasons[_season.clamp(0, data.seasons.length - 1)];
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 32),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+          child: Text('트렌드', style: theme.textTheme.headlineSmall),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            '패션위크·트렌드 리포트로 정리한 시즌 트렌드',
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          ),
+        ),
+        const SizedBox(height: 20),
+        if (data.colorsOfTheYear.isNotEmpty)
+          _ColorOfTheYearCard(
+            current: data.colorsOfTheYear.first,
+            previous: data.colorsOfTheYear.skip(1).toList(),
+          ),
+        if (showRising)
+          _RisingSection(
+            report: ref.watch(interestReportProvider),
+            onRetry: () => ref.invalidate(interestReportProvider),
+            onOpen: (k, note) =>
+                _openDetail(title: k.keyword, note: note, query: k.query),
+          ),
+        const SizedBox(height: 28),
+        TextTabs(
+          labels: [for (final s in data.seasons) s.label],
+          selected: data.seasons.indexOf(season),
+          onSelect: (i) => setState(() => _season = i),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Text(season.title, style: theme.textTheme.titleLarge),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+          child: Text(
+            season.summary,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              height: 1.5,
             ),
-            Padding(
+          ),
+        ),
+        if (season.colors.isNotEmpty) ...[
+          const _SectionTitle('컬러'),
+          SizedBox(
+            height: 214,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                '패션위크·트렌드 리포트로 정리한 시즌 트렌드',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.muted,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            if (data.colorsOfTheYear.isNotEmpty)
-              _ColorOfTheYearCard(
-                current: data.colorsOfTheYear.first,
-                previous: data.colorsOfTheYear.skip(1).toList(),
-              ),
-            if (_rising != null)
-              _RisingSection(
-                report: _rising!,
-                onOpen: (k, note) =>
-                    _openDetail(title: k.keyword, note: note, query: k.query),
-              ),
-            const SizedBox(height: 28),
-            TextTabs(
-              labels: [for (final s in data.seasons) s.label],
-              selected: data.seasons.indexOf(season),
-              onSelect: (i) => setState(() => _season = i),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-              child: Text(season.title, style: theme.textTheme.titleLarge),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-              child: Text(
-                season.summary,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.muted,
-                  height: 1.5,
-                ),
-              ),
-            ),
-            if (season.colors.isNotEmpty) ...[
-              const _SectionTitle('컬러'),
-              SizedBox(
-                height: 214,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: season.colors.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) {
-                    final c = season.colors[i];
-                    return _ColorCard(
-                      color: c,
-                      onTap: () => _openDetail(
-                        title: c.name,
-                        note: c.note,
-                        query: c.query,
-                        color: c.color,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-            if (season.items.isNotEmpty) ...[
-              const _SectionTitle('아이템·스타일'),
-              for (var i = 0; i < season.items.length; i++)
-                _ItemRow(
-                  index: i + 1,
-                  item: season.items[i],
+              itemCount: season.colors.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) {
+                final c = season.colors[i];
+                return _ColorCard(
+                  color: c,
                   onTap: () => _openDetail(
-                    title: season.items[i].name,
-                    note: season.items[i].note,
-                    query: season.items[i].query,
+                    title: c.name,
+                    note: c.note,
+                    query: c.query,
+                    color: c.color,
                   ),
-                ),
-            ],
-            _Sources(season: season, updated: data.updated),
-          ],
-        );
-      },
+                );
+              },
+            ),
+          ),
+        ],
+        if (season.items.isNotEmpty) ...[
+          const _SectionTitle('아이템·스타일'),
+          for (var i = 0; i < season.items.length; i++)
+            _ItemRow(
+              index: i + 1,
+              item: season.items[i],
+              onTap: () => _openDetail(
+                title: season.items[i].name,
+                note: season.items[i].note,
+                query: season.items[i].query,
+              ),
+            ),
+        ],
+        _Sources(season: season, updated: data.updated),
+      ],
     );
   }
 }
@@ -424,105 +403,111 @@ class _ItemRow extends StatelessWidget {
 
 /// 관심 급상승: 네이버 쇼핑에서 작년 같은 기간보다 관심이 꾸준히 오른 키워드.
 class _RisingSection extends StatelessWidget {
-  const _RisingSection({required this.report, required this.onOpen});
+  const _RisingSection({
+    required this.report,
+    required this.onRetry,
+    required this.onOpen,
+  });
 
-  final Future<InterestReport> report;
+  final AsyncValue<InterestReport?> report;
+  final VoidCallback onRetry;
   final void Function(RisingKeyword keyword, String note) onOpen;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.muted);
-    return FutureBuilder<InterestReport>(
-      future: report,
-      builder: (context, snapshot) {
-        final data = snapshot.data;
-        final header = Padding(
-          padding: const EdgeInsets.fromLTRB(20, 36, 20, 4),
-          child: Text('지금 관심 급상승', style: theme.textTheme.titleLarge),
-        );
-        if (snapshot.connectionState != ConnectionState.done) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 36, 20, 4),
+      child: Text('지금 관심 급상승', style: theme.textTheme.titleLarge),
+    );
+    final data = report.value;
+    if (report.isLoading && data == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          header,
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ],
+      );
+    }
+    if (data == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          header,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              '네이버 쇼핑 데이터를 불러오지 못했어요. ${report.error ?? ''}',
+              style: muted,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('다시 시도'),
+            ),
+          ),
+        ],
+      );
+    }
+    final w = data.window;
+    String note(RisingKeyword k) =>
+        '네이버 쇼핑 ${w.label}(${w.rangeText}) 관심이 작년 같은 기간보다 '
+        '${k.growthText} 늘었어요. 패션 카테고리 전체 흐름을 뺀 값이에요.';
+    Widget group(String title, List<RisingKeyword> list) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+          child: Text(title, style: theme.textTheme.titleMedium),
+        ),
+        if (list.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+            child: Text('이번 시즌에 뚜렷하게 오른 키워드가 아직 없어요.', style: muted),
+          )
+        else
+          for (var i = 0; i < list.length; i++)
+            _RisingRow(
+              rank: i + 1,
+              keyword: list[i],
+              onTap: () => onOpen(list[i], note(list[i])),
+            ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            '네이버 쇼핑 · ${w.label} ${w.rangeText} · 작년 같은 기간 대비',
+            style: muted,
+          ),
+        ),
+        group('컬러', data.colors),
+        group('아이템', data.items),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: Row(
             children: [
-              header,
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              const SparklineLegend(color: AppColors.ink, label: '올해'),
+              const SizedBox(width: 12),
+              const SparklineLegend(color: AppColors.muted, label: '작년'),
+              const SizedBox(width: 12),
+              Expanded(child: Text('4주 단위로 꾸준히 오른 키워드만 보여줘요.', style: muted)),
             ],
-          );
-        }
-        if (data == null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              header,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  '네이버 쇼핑 데이터를 불러오지 못했어요. ${snapshot.error ?? ''}',
-                  style: muted,
-                ),
-              ),
-            ],
-          );
-        }
-        final w = data.window;
-        String note(RisingKeyword k) =>
-            '네이버 쇼핑 ${w.label}(${w.rangeText}) 관심이 작년 같은 기간보다 '
-            '${k.growthText} 늘었어요. 패션 카테고리 전체 흐름을 뺀 값이에요.';
-        Widget group(String title, List<RisingKeyword> list) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
-              child: Text(title, style: theme.textTheme.titleMedium),
-            ),
-            if (list.isEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                child: Text('이번 시즌에 뚜렷하게 오른 키워드가 아직 없어요.', style: muted),
-              )
-            else
-              for (var i = 0; i < list.length; i++)
-                _RisingRow(
-                  rank: i + 1,
-                  keyword: list[i],
-                  onTap: () => onOpen(list[i], note(list[i])),
-                ),
-          ],
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            header,
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                '네이버 쇼핑 · ${w.label} ${w.rangeText} · 작년 같은 기간 대비',
-                style: muted,
-              ),
-            ),
-            group('컬러', data.colors),
-            group('아이템', data.items),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Row(
-                children: [
-                  const SparklineLegend(color: AppColors.ink, label: '올해'),
-                  const SizedBox(width: 12),
-                  const SparklineLegend(color: AppColors.muted, label: '작년'),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text('4주 단위로 꾸준히 오른 키워드만 보여줘요.', style: muted),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 }
