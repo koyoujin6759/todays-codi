@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/env.dart';
+import '../providers/style_profile_provider.dart';
 import '../models/outfit_analysis.dart';
 import '../models/shopping.dart';
+import '../models/style_profile.dart';
 import '../services/gemini_service.dart';
 import '../services/image_host_service.dart';
 import '../services/price_compare_service.dart';
 import '../services/shopping_service.dart';
 import '../widgets/image_source_sheet.dart';
+import '../widgets/style_profile_banner.dart';
 
 /// 사진 한 장 → 비슷한 상품을 쇼핑몰에서 찾아 가격 순위 1~10위.
-class PriceComparePage extends StatefulWidget {
+class PriceComparePage extends ConsumerStatefulWidget {
   const PriceComparePage({super.key, this.gemini, this.compare});
 
   final GeminiService? gemini;
   final PriceCompareService? compare;
 
   @override
-  State<PriceComparePage> createState() => _PriceComparePageState();
+  ConsumerState<PriceComparePage> createState() => _PriceComparePageState();
 }
 
-class _PriceComparePageState extends State<PriceComparePage> {
+class _PriceComparePageState extends ConsumerState<PriceComparePage> {
   late final GeminiService _gemini = widget.gemini ?? GeminiService();
   late final PriceCompareService _compareService =
       widget.compare ??
@@ -47,8 +51,16 @@ class _PriceComparePageState extends State<PriceComparePage> {
 
   bool get _loading => _loadingMessage != null;
 
-  List<ShoppingProduct> get _ranked =>
-      ShoppingService.rank(_products, sort: _sort);
+  /// 내 취향의 예산 이하 상품만 볼지 (예산을 정했을 때만 의미 있다).
+  bool _withinBudget = true;
+
+  int? get _budget => ref.watch(styleProfileProvider).maxBudget;
+
+  List<ShoppingProduct> get _ranked => ShoppingService.rank(
+    _products,
+    sort: _sort,
+    maxPrice: _withinBudget ? _budget?.toDouble() : null,
+  );
 
   Future<void> _pickImage() async {
     final source = await showImageSourceSheet(context);
@@ -88,6 +100,7 @@ class _PriceComparePageState extends State<PriceComparePage> {
     try {
       final analysis = await _gemini.analyzeForShopping(
         image,
+        profileNote: ref.read(styleProfileProvider).promptNote,
         onStatus: _setStatus,
       );
       if (!mounted) return;
@@ -186,6 +199,7 @@ class _PriceComparePageState extends State<PriceComparePage> {
     final theme = Theme.of(context);
     final analysis = _analysis;
     final ranked = _ranked;
+    final budget = _budget;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -200,6 +214,8 @@ class _PriceComparePageState extends State<PriceComparePage> {
           '옷이나 신발 사진을 올리면 비슷한 상품을 쇼핑몰에서 찾아 가격 순위로 보여드려요.',
           style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
         ),
+        const SizedBox(height: 16),
+        const StyleProfileBanner(),
         const SizedBox(height: 16),
         if (!Env.hasGeminiKey || !_compareService.isConfigured)
           Padding(
@@ -241,6 +257,25 @@ class _PriceComparePageState extends State<PriceComparePage> {
         if (_error != null) ...[
           const SizedBox(height: 16),
           _Notice(message: _error!),
+        ],
+        if (budget != null && _products.isNotEmpty && !_loading) ...[
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilterChip(
+              label: Text('예산 ${formatBudget(budget)} 이하만'),
+              selected: _withinBudget,
+              onSelected: (v) => setState(() => _withinBudget = v),
+            ),
+          ),
+          if (ranked.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: _Notice(
+                message:
+                    '예산 이하 상품이 없어요. 필터를 끄면 상품 ${_products.length}개를 모두 볼 수 있어요.',
+              ),
+            ),
         ],
         if (ranked.isNotEmpty && !_loading) ...[
           const SizedBox(height: 24),

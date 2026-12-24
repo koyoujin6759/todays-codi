@@ -2,14 +2,27 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:toy/models/chat.dart';
 import 'package:toy/models/outfit_analysis.dart';
+import 'package:toy/providers/favorites_provider.dart';
 import 'package:toy/screens/stylist_chat_page.dart';
 import 'package:toy/services/gemini_service.dart';
 import 'package:toy/services/shopping_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// 채팅 화면을 빈 기기 저장소(취향 없음)와 함께 띄운다.
+Future<Widget> _chatApp(StylistChatPage page) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  return ProviderScope(
+    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    child: MaterialApp(home: Scaffold(body: page)),
+  );
+}
 
 String _sse(List<String> chunks, {String? finishReason}) => [
   for (var i = 0; i < chunks.length; i++)
@@ -281,11 +294,7 @@ void main() {
       final gemini = _gemini(
         (_) async => _ok(_sse(['아이보리 니트에 ', '차콜 슬랙스 어때요?'])),
       );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(body: StylistChatPage(gemini: gemini)),
-        ),
-      );
+      await tester.pumpWidget(await _chatApp(StylistChatPage(gemini: gemini)));
 
       expect(find.text('무엇이든 물어보세요'), findsOneWidget);
       await tester.tap(find.text(StylistChatPage.suggestions.first));
@@ -307,11 +316,7 @@ void main() {
             ? http.Response('{"error":{"message":"bad"}}', 400)
             : _ok(_sse(['두 번째 답변']));
       });
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(body: StylistChatPage(gemini: gemini)),
-        ),
-      );
+      await tester.pumpWidget(await _chatApp(StylistChatPage(gemini: gemini)));
 
       await tester.enterText(find.byType(TextField), '첫 질문');
       await tester.tap(find.byTooltip('보내기'));
@@ -327,15 +332,17 @@ void main() {
     testWidgets('AI가 사진을 요청하면 코디 사진과 Pinterest 버튼을 보여주고, 같은 검색어는 다시 찾지 않는다', (
       tester,
     ) async {
+      // 답변 두 개가 한 화면에 다 보이도록 화면을 길게.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final searched = <String>[];
       final gemini = _gemini((_) async => _ok(_sseCall('블랙 숏패딩 와이드 데님 코디')));
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: StylistChatPage(
-              gemini: gemini,
-              shopping: ShoppingService(apiKey: 'k', client: _images(searched)),
-            ),
+        await _chatApp(
+          StylistChatPage(
+            gemini: gemini,
+            shopping: ShoppingService(apiKey: 'k', client: _images(searched)),
           ),
         ),
       );
@@ -357,12 +364,10 @@ void main() {
     testWidgets('사진 검색 키가 없으면 안내 문구를 보여준다', (tester) async {
       final gemini = _gemini((_) async => _ok(_sseCall('트렌치 코디')));
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: StylistChatPage(
-              gemini: gemini,
-              shopping: ShoppingService(apiKey: ''),
-            ),
+        await _chatApp(
+          StylistChatPage(
+            gemini: gemini,
+            shopping: ShoppingService(apiKey: ''),
           ),
         ),
       );

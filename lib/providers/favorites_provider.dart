@@ -13,7 +13,7 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 /// 찜한 코디 사진 (최근에 찜한 것이 앞). 앱을 다시 켜도 남는다.
 ///
-/// 홈 갤러리, 트렌드 상세, 코디 추천 결과, 크게 보기, 찜 목록 화면이
+/// 트렌드 상세, 코디 추천 결과, 크게 보기, 찜 목록 화면과 헤더 배지가
 /// 모두 이 하나의 상태를 본다. 어디서 하트를 누르든 다른 화면에 바로 반영된다.
 final favoritesProvider =
     NotifierProvider<FavoritesNotifier, List<GalleryPhoto>>(

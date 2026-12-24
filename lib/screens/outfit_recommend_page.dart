@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/env.dart';
+import '../providers/style_profile_provider.dart';
 import '../models/outfit_analysis.dart';
 import '../services/gemini_service.dart';
 import '../models/outfit_gallery.dart';
 import '../services/pinterest_service.dart';
 import '../utils/links.dart';
 import '../widgets/image_source_sheet.dart';
+import '../widgets/style_profile_banner.dart';
 import '../widgets/pinterest_photo_grid.dart';
 
 /// 사진 업로드(여러 장 가능) → AI 분석 → 코디 결과.
-class OutfitRecommendPage extends StatefulWidget {
+class OutfitRecommendPage extends ConsumerStatefulWidget {
   const OutfitRecommendPage({super.key, this.gemini, this.pinterest});
 
   final GeminiService? gemini;
@@ -24,10 +27,11 @@ class OutfitRecommendPage extends StatefulWidget {
   static const maxImages = 4;
 
   @override
-  State<OutfitRecommendPage> createState() => _OutfitRecommendPageState();
+  ConsumerState<OutfitRecommendPage> createState() =>
+      _OutfitRecommendPageState();
 }
 
-class _OutfitRecommendPageState extends State<OutfitRecommendPage> {
+class _OutfitRecommendPageState extends ConsumerState<OutfitRecommendPage> {
   late final GeminiService _gemini = widget.gemini ?? GeminiService();
   late final PinterestService _pinterest =
       widget.pinterest ?? PinterestService();
@@ -107,6 +111,7 @@ class _OutfitRecommendPageState extends State<OutfitRecommendPage> {
     try {
       final analysis = await _gemini.analyze(
         images,
+        profileNote: ref.read(styleProfileProvider).promptNote,
         onStatus: (message) {
           if (mounted) setState(() => _loadingMessage = message);
         },
@@ -168,6 +173,8 @@ class _OutfitRecommendPageState extends State<OutfitRecommendPage> {
         padding: const EdgeInsets.all(16),
         children: [
           if (!Env.hasGeminiKey) const _MissingKeyBanner(),
+          const StyleProfileBanner(),
+          const SizedBox(height: 16),
           _UploadArea(
             images: _images,
             enabled: !_loading,

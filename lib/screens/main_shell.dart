@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/favorites_provider.dart';
+import '../providers/style_profile_provider.dart';
 import '../theme/app_theme.dart';
 import 'favorites_page.dart';
 import 'home_page.dart';
 import 'price_compare_page.dart';
+import 'style_profile_page.dart';
 import 'stylist_chat_page.dart';
 import 'trend_page.dart';
 
@@ -112,6 +114,7 @@ class _MenuDrawer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(favoritesProvider.select((list) => list.length));
+    final profile = ref.watch(styleProfileProvider);
     return Drawer(
       child: SafeArea(
         child: ListView(
@@ -128,6 +131,23 @@ class _MenuDrawer extends ConsumerWidget {
               onTap: () {
                 Navigator.pop(context);
                 openFavorites(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: const Text('내 취향'),
+              subtitle: profile.isEmpty
+                  ? null
+                  : Text(
+                      profile.summary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const StyleProfilePage()),
+                );
               },
             ),
           ],
