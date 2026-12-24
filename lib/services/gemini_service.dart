@@ -64,14 +64,28 @@ class GeminiService {
     헤어·메이크업 사진이 섞여 나옵니다). 예: "화이트 셔츠 와이드 데님 블랙 로퍼 코디".
 ''';
 
+  /// 프롬프트 끝에 내 취향과 그 취향을 어떻게 쓸지([howToUse])를 붙인다.
+  static String withProfile(
+    String prompt,
+    String profileNote,
+    String howToUse,
+  ) => profileNote.isEmpty ? prompt : '$prompt\n$profileNote\n$howToUse\n';
+
   /// 사진 여러 장을 한 번에 분석한다. [onStatus]로 진행 상황(재시도, 모델 전환)을 알려준다.
+  /// [profileNote]는 내 취향 설명 ([StyleProfile.promptNote]).
   Future<OutfitAnalysis> analyze(
     List<UploadImage> images, {
+    String profileNote = '',
     void Function(String message)? onStatus,
   }) async {
     final json = await _generateJson(
       images,
-      _prompt,
+      withProfile(
+        _prompt,
+        profileNote,
+        '- 위 취향을 stylingTips와 pinterestQueries에 반영하세요. 성별을 알면 pinterestQueries의 '
+        '"코디" 앞에 "여자" 또는 "남자"를 넣으세요 (예: "베이지 트렌치코트 여자 코디").',
+      ),
       OutfitAnalysis.responseSchema,
       onStatus: onStatus,
     );
@@ -96,11 +110,16 @@ class GeminiService {
   /// 쇼핑 가격 비교용 분석: 사진 한 장으로 상품 검색어를 만든다.
   Future<ShoppingAnalysis> analyzeForShopping(
     UploadImage image, {
+    String profileNote = '',
     void Function(String message)? onStatus,
   }) async {
     final json = await _generateJson(
       [image],
-      _shoppingPrompt,
+      withProfile(
+        _shoppingPrompt,
+        profileNote,
+        '- 사진 속 상품이 성별 구분이 있는 종류이고 성별을 알면 shoppingQueries에 "여성" 또는 "남성"을 넣으세요.',
+      ),
       ShoppingAnalysis.responseSchema,
       onStatus: onStatus,
     );
@@ -266,6 +285,7 @@ scores에 후보마다 하나씩 작성하세요 (candidate는 후보 번호).
   /// 답변 도중에 끊기면 그대로 오류를 던진다.
   Stream<ChatEvent> streamChat(
     List<ChatMessage> history, {
+    String profileNote = '',
     void Function(String message)? onStatus,
   }) async* {
     if (_apiKey.isEmpty) {
@@ -280,7 +300,13 @@ scores에 후보마다 하나씩 작성하세요 (candidate는 후보 번호).
     final body = jsonEncode({
       'systemInstruction': {
         'parts': [
-          {'text': _stylistInstruction},
+          {
+            'text': withProfile(
+              _stylistInstruction,
+              profileNote,
+              '- 추천할 때 위 취향을 고려하세요. show_outfit_photos 검색어에도 성별과 선호 스타일을 반영하세요.',
+            ),
+          },
         ],
       },
       'contents': [

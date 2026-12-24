@@ -1,19 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/env.dart';
+import '../providers/style_profile_provider.dart';
 import '../models/chat.dart';
 import '../models/outfit_analysis.dart';
 import '../services/gemini_service.dart';
 import '../services/shopping_service.dart';
 import '../utils/links.dart';
 import '../widgets/image_source_sheet.dart';
+import '../widgets/style_profile_banner.dart';
 
 /// 패션 스타일리스트 챗봇 (임시버튼2 탭).
-class StylistChatPage extends StatefulWidget {
+class StylistChatPage extends ConsumerStatefulWidget {
   const StylistChatPage({super.key, this.gemini, this.shopping});
 
   final GeminiService? gemini;
@@ -30,10 +33,10 @@ class StylistChatPage extends StatefulWidget {
   ];
 
   @override
-  State<StylistChatPage> createState() => _StylistChatPageState();
+  ConsumerState<StylistChatPage> createState() => _StylistChatPageState();
 }
 
-class _StylistChatPageState extends State<StylistChatPage> {
+class _StylistChatPageState extends ConsumerState<StylistChatPage> {
   late final GeminiService _gemini = widget.gemini ?? GeminiService();
   late final ShoppingService _shopping = widget.shopping ?? ShoppingService();
 
@@ -108,6 +111,7 @@ class _StylistChatPageState extends State<StylistChatPage> {
     _reply = _gemini
         .streamChat(
           history,
+          profileNote: ref.read(styleProfileProvider).promptNote,
           onStatus: (s) {
             if (mounted) setState(() => _status = s);
           },
@@ -251,6 +255,10 @@ class _StylistChatPageState extends State<StylistChatPage> {
                 ),
             ],
           ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: StyleProfileBanner(),
         ),
         if (!Env.hasGeminiKey)
           Padding(

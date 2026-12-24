@@ -231,12 +231,17 @@ class ShoppingService {
   /// 순위를 매긴다 (AI가 비슷하다고 고른 상품 대상).
   ///
   /// 최저가순: 가격 오름차순. 유사도순: 유사도 내림차순, 같으면 싼 것부터.
+  /// [maxPrice]를 주면 그 가격(원) 이하 상품만.
   static List<ShoppingProduct> rank(
     List<ShoppingProduct> products, {
     ShoppingSort sort = ShoppingSort.lowestPrice,
     int limit = 10,
+    double? maxPrice,
   }) {
-    final sorted = [...products];
+    final sorted = [
+      for (final p in products)
+        if (maxPrice == null || p.price <= maxPrice) p,
+    ];
     switch (sort) {
       case ShoppingSort.lowestPrice:
         sorted.sort((a, b) => a.price.compareTo(b.price));

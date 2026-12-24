@@ -99,6 +99,17 @@ void main() {
 
     expect(find.byType(PriceComparePage), findsOneWidget);
     expect(find.text('가격을 비교할 아이템 사진을 올려주세요'), findsOneWidget);
+    expect(find.text('내 취향을 설정하면 더 잘 맞게 추천해 드려요'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('비슷한 상품 가격 비교'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(PriceComparePage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     final button = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, '비슷한 상품 가격 비교'),
     );
